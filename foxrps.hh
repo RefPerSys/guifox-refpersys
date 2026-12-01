@@ -1,6 +1,6 @@
 /****** file guifox-refpersys/foxrps.hh ******
  * SPDX-License-Identifier: MIT
- * © Copyright 2023 Basile Starynkevitch
+ * © Copyright (C) 2023 - 2026 Basile Starynkevitch
  *
  * A Fox toolkit graphical interface (see fox-toolkit.org)
  * to the RefPerSys open source (GPLv3+ licensed) inference engine
@@ -97,15 +97,15 @@ extern "C" [[noreturn]] void fxrps_fatal_stop_at(const char*fil, int lin);
 //////////////// fatal error - aborting
 extern "C" void rps_fatal_stop_at (const char *, int) __attribute__((noreturn));
 
-#define FXRPS_FATAL_AT_BIS(Fil,Lin,Fmt,...) do {		\
-      bool ontty = fxrps_stderr_istty;				\
-      fprintf(stderr, "\n\n"					\
-              "%s*** foxrps FATAL:%s%s:%d: {%s}\n " Fmt "\n\n",	\
-              (ontty?FXRPS_TERMINAL_BOLD_ESCAPE:""),		\
-              (ontty?FXRPS_TERMINAL_NORMAL_ESCAPE:""),		\
-              Fil, Lin, __PRETTY_FUNCTION__,			\
-              ##__VA_ARGS__);					\
-    };								\
+#define FXRPS_FATAL_AT_BIS(Fil,Lin,Fmt,...) do {                \
+      bool ontty = fxrps_stderr_istty;                          \
+      fprintf(stderr, "\n\n"                                    \
+              "%s*** foxrps FATAL:%s%s:%d: {%s}\n " Fmt "\n\n", \
+              (ontty?FXRPS_TERMINAL_BOLD_ESCAPE:""),            \
+              (ontty?FXRPS_TERMINAL_NORMAL_ESCAPE:""),          \
+              Fil, Lin, __PRETTY_FUNCTION__,                    \
+              ##__VA_ARGS__);                                   \
+    };                                                          \
   fxrps_fatal_stop_at (Fil,Lin); } while(0)
 #define FXRPS_FATAL_AT(Fil,Lin,Fmt,...) FXRPS_FATAL_AT_BIS(Fil,Lin,Fmt,##__VA_ARGS__)
 #define FXRPS_FATAL(Fmt,...) FXRPS_FATAL_AT(__FILE__,__LINE__,Fmt,##__VA_ARGS__)
@@ -125,24 +125,44 @@ extern "C" void rps_fatal_stop_at (const char *, int) __attribute__((noreturn));
            outl##Lin.str().c_str());                    \
    fxrps_fatal_stop_at (Fil,Lin); } while(0)
 
-#define FXRPS_FATALOUT_AT(Fil,Lin,...) FXRPS_FATALOUT_AT_BIS(Fil,Lin,##__VA_ARGS__)
+#define FXRPS_FATALOUT_AT(Fil,Lin,...) \
+  FXRPS_FATALOUT_AT_BIS(Fil,Lin,##__VA_ARGS__)
 // typical usage would be FXRPS_FATALOUT("x=" << x)
-#define FXRPS_FATALOUT(...) FXRPS_FATALOUT_AT(__FILE__,__LINE__,##__VA_ARGS__)
+#define FXRPS_FATALOUT(...) \
+  FXRPS_FATALOUT_AT(__FILE__,__LINE__,##__VA_ARGS__)
+
+#define FXRPS_WARNOUT_AT_BIS(Fil,Lin,...) do {                  \
+   std::ostringstream outl##Lin;                                \
+   outl##Lin <<   __VA_ARGS__ << std::flush;                    \
+   outl##Lin.flush();                                           \
+   bool ontty = fxrps_stderr_istty;                             \
+   fprintf(stderr, "\n\n"                                       \
+           "%s*** fxrps WARNING:%s%s:%d: {%s}\n %s\n\n",        \
+           (ontty?FXRPS_TERMINAL_BOLD_ESCAPE:""),               \
+           (ontty?FXRPS_TERMINAL_NORMAL_ESCAPE:""),             \
+           Fil, Lin, __PRETTY_FUNCTION__,                       \
+           outl##Lin.str().c_str());                            \
+   fflush(nullptr); } while(0)
+
+#define FXRPS_WARNOUT_AT(Fil,Lin,...) FXRPS_WARNOUT_AT_BIS(Fil,Lin,##__VA_ARGS__)
+// typical usage would be FXRPS_WARNOUT("x=" << x)
+#define FXRPS_WARNOUT(...) FXRPS_WARNOUT_AT(__FILE__,__LINE__,##__VA_ARGS__)
 
 
 ////////////////////////////////////////////////////////////////
 //// debug messages
 extern "C" bool fxrps_debug;
 
-#define FXRPS_DEBUGOUT_AT_BIS(Fil,Lin,...) do {	\
-    if (fxrps_debug)				\
-      std::clog << (Fil) << ":" << (Lin) << "*"	\
-                << __VA_ARGS__ << std::endl;	\
+#define FXRPS_DEBUGOUT_AT_BIS(Fil,Lin,Fun,...) do {     \
+    if (fxrps_debug)                                    \
+      std::clog << (Fil) << ":" << (Lin) << "*"         \
+                << (Fun) << ' '                         \
+                << __VA_ARGS__ << std::endl;            \
   } while(0)
 
-#define FXRPS_DEBUGOUT_AT(Fil,Lin,...) FXRPS_DEBUGOUT_AT_BIS(Fil,Lin,##__VA_ARGS__)
+#define FXRPS_DEBUGOUT_AT(Fil,Lin,Fun,...) FXRPS_DEBUGOUT_AT_BIS(Fil,Lin,Fun,##__VA_ARGS__)
 // typical usage would be FXRPS_DEBUGOUT("x=" << x)
-#define FXRPS_DEBUGOUT(...) FXRPS_DEBUGOUT_AT(__FILE__,__LINE__,##__VA_ARGS__)
+#define FXRPS_DEBUGOUT(...) FXRPS_DEBUGOUT_AT(__FILE__,__LINE__,__FUNCTION__,##__VA_ARGS__)
 
 
 class FoxRpsWindow : public FXMainWindow

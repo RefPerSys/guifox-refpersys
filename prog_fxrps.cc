@@ -1,6 +1,6 @@
 /****** file guifox-refpersys/prog_fxrps.cc ******
  * SPDX-License-Identifier: MIT
- * © Copyright 2023 - 2025 Basile Starynkevitch
+ * © Copyright 2023 - 2026 Basile Starynkevitch
  ******/
 
 #include "foxrps.hh"
@@ -104,6 +104,7 @@ FoxRpsWindow::~FoxRpsWindow()
 #warning missing code in FoxRpsWindow::~FoxRpsWindow
 } // end FoxRpsWindow::~FoxRpsWindow
 
+
 void
 FoxRpsWindow::create(void)
 {
@@ -113,22 +114,38 @@ FoxRpsWindow::create(void)
   snprintf(labuf, sizeof(labuf)-1, "%s git %s\n pid %d on %s",
            fxrps_progname,  SHORTGIT_ID, (int)getpid(), fxrps_myhostname);
   win_menubar = new FXMenuBar(this, LAYOUT_TOP);
-  printf("@@@win_menubar=%p (%s:%d)\n", win_menubar, __FILE__, __LINE__);
+  FXRPS_DEBUGOUT("@@@win_menubar=" << win_menubar << " thiswin=" << this);
+  win_menubar->create();
   win_menulabel = new FXMenuTitle(win_menubar, FXString("App"));
+  win_menulabel->create();
+  FXRPS_DEBUGOUT("@@@win_menulabel=" << win_menulabel
+                 << " (x=" << win_menulabel->getX()
+                 << ", y=" << win_menulabel->getY()
+                 << ", w=" << win_menulabel->getWidth()
+                 << ", h=" << win_menulabel->getHeight()
+                 << ")");
   win_toplabel = new FXLabel(this, FXString(labuf));
+  win_toplabel->create();
   win_firstsep = new FXHorizontalSeparator(this);
-  printf("@@@win_firstsep=%p (%s:%d)\n", win_firstsep, __FILE__, __LINE__);
+  FXRPS_DEBUGOUT("@@@win_firstsep=" << win_firstsep);
   app_menu = new FXMenuPane(win_menubar);
-  printf("@@@app_menu=%p (%s:%d)\n", app_menu, __FILE__, __LINE__);
+  FXRPS_DEBUGOUT("@@@app_menu=" << app_menu);
   auto apptitle = new FXMenuTitle(win_menubar, tr("&App"),nullptr,app_menu);
   //apptitle->show();
   edit_menu = new FXMenuPane(win_menubar);
   auto edittitle = new FXMenuTitle(win_menubar, tr("Edit"),nullptr,edit_menu);
   //edittitle->show();
+  win_menubar->layout();
   win_menubar->show();
   win_vertframe.layout();
   win_vertframe.show();
   layout();
+  FXRPS_DEBUGOUT("@@win_menulabel=" << win_menulabel
+                 << " (x=" << win_menulabel->getX()
+                 << ", y=" << win_menulabel->getY()
+                 << ", w=" << win_menulabel->getWidth()
+                 << ", h=" << win_menulabel->getHeight()
+                 << ")");
 #warning missing code in FoxRpsWindow::create
 } // end FoxRpsWindow::create
 
@@ -150,6 +167,8 @@ FoxRpsWindow::FoxRpsWindow(FXApp*app, int width, int height)
                 ),
     win_vertframe(this)
 {
+  FXRPS_DEBUGOUT("FoxRpsWindow constr this=" << this
+                 << " width=" << width << " height=" << height);
 } // end FoxRpsWindow::FoxRpsWindow
 
 
@@ -177,7 +196,7 @@ main(int argc, char**argv)
                    << " got " << fxversion[0] << "." << fxversion[1]);
   FXApp app(basename((char*)fxrps_progname),
             "fox-refpersys.org");
-  constexpr int minwidth=240, minheight=150;
+  constexpr int minwidth=340, minheight=150;
   /// C++ code can now use FxApp::instance()
   app.init(argc, argv);
   if (argc > 1 && !strcmp(argv[1], "--help"))
@@ -187,22 +206,20 @@ main(int argc, char**argv)
     };
   //#warning perhaps use FXSettings?
   //printf("@@@@before FXRegistry  %s:%d\n", __FILE__, __LINE__);
-  fflush(stdout);
+  fflush(nullptr);
   FXRegistry& reg = app.reg();
   if (reg.read()) {
     FXRPS_DEBUGOUT("system directories:!" << reg.getSystemDirectories().text()
-		   << " user directory:!" << reg.getUserDirectory().text()
-		   << std::endl
-		   << "...  read/appkey:! " << reg.getAppKey().text()
-		   << " vendor:! " << reg.getVendorKey().text()
-		   << " registry size: " << reg.no());
+                   << " user directory:!" << reg.getUserDirectory().text()
+                   << std::endl
+                   << "...  read/appkey:! " << reg.getAppKey().text()
+                   << " vendor:! " << reg.getVendorKey().text()
+                   << " registry size: " << reg.no());
   } else {
-    printf("@@@failed to read registry sysdirs=%s"
-	   " userdir=%s  [err:%s] %s:%d\n",
-           reg.getSystemDirectories().text(),
-           reg.getUserDirectory().text(),
-	   strerror(errno),
-           __FILE__, __LINE__-2);
+    FXRPS_WARNOUT("@@@failed to read registry sysdirs="
+                  <<  reg.getSystemDirectories().text()
+                  << " userdir=" << reg.getUserDirectory().text()
+                  << ": " << strerror(errno));
   }
   int width=reg.readIntEntry("mainwin","width");
   FXRPS_DEBUGOUT("mainwin raw width=" << width);
@@ -217,6 +234,7 @@ main(int argc, char**argv)
   app.create();
   fxrps_first_window = new FoxRpsWindow(&app, width, height);
   fxrps_first_window->create();
+  fxrps_first_window->layout();
   fxrps_first_window->show(PLACEMENT_SCREEN);
   ///
   app.addSignal(SIGINT,&app,FXApp::ID_QUIT);
