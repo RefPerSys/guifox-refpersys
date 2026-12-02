@@ -12,9 +12,6 @@
 #ifndef  FOXRPS_INCLUDED
 #define FOXRPS_INCLUDED 1
 
-#ifndef GIT_ID
-#error GIT_ID should be defined by compilation command
-#endif
 
 #ifndef SHORTGIT_ID
 #error SHORTGIT_ID should be defined by compilation command
@@ -62,7 +59,6 @@
 #include "fx.h"
 
 extern "C" const char*fxrps_progname;
-extern "C" const char fxrps_git_id[];
 extern "C" const char fxrps_shortgit_id[];
 extern "C" char fxrps_myhostname[];
 extern "C" const char fxrps_host[];

@@ -9,9 +9,6 @@
 #error undefined SHORTGIT_ID
 #endif
 
-#ifndef GIT_ID
-#error undefined GIT_ID
-#endif
 
 #ifndef FXRPS_HOST
 #error undefined FXRPS_HOST
@@ -34,7 +31,6 @@ extern "C" bool fxrps_debug;
 bool  fxrps_debug;
 const char*fxrps_progname;
 const char fxrps_shortgit_id[] = SHORTGIT_ID;
-const char fxrps_gitid[] = GIT_ID;
 const char fxrps_host[]= FXRPS_HOST;
 const char fxrps_foxversion[] = FXRPS_FOXVERSION;
 const char fxrps_arch[] = FXRPS_ARCH;
@@ -52,13 +48,15 @@ bool fxrps_stderr_istty;
 static void
 fxrps_show_version(void)
 {
-  printf("%s version information (on %s):\n", fxrps_progname, fxrps_myhostname);
-  printf("\t git %s\n", fxrps_gitid);
+  printf("%s version information (on %s):\n",
+         fxrps_progname, fxrps_myhostname);
+  printf("\t git %s\n", fxrps_shortgit_id);
   printf("\t built %s\n", fxrps_timestamp);
   printf("\t for OS: %s and arch %s\n", fxrps_opersys, fxrps_arch);
   printf("\t compiled on %s\n", fxrps_host);
   printf("\t compiled for FOX %s, running %d.%d.%d\n",
          fxrps_foxversion, fxversion[0], fxversion[1], fxversion[2]);
+  fflush(nullptr);
 } // end fxrps_show_version
 
 static void
