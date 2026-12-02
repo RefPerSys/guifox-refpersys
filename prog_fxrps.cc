@@ -209,18 +209,24 @@ main(int argc, char**argv)
   FXRegistry& reg = app.reg();
   if (reg.read())
     {
-      FXRPS_DEBUGOUT("system directories:!" << reg.getSystemDirectories().text()
-                     << " user directory:!" << reg.getUserDirectory().text()
+      FXRPS_DEBUGOUT("registery " 
+#if FOX_MAJOR >= 1 && FOX_MINOR >= 7
+                     "system directories:!" << reg.getSystemDirectories().text()
                      << std::endl
+                     << " user directory:!" << reg.getUserDirectory().text()
+#endif
                      << "...  read/appkey:! " << reg.getAppKey().text()
                      << " vendor:! " << reg.getVendorKey().text()
                      << " registry size: " << reg.no());
     }
   else
     {
-      FXRPS_WARNOUT("@@@failed to read registry sysdirs="
+      FXRPS_WARNOUT("@@@failed to read registry"
+#if FOX_MAJOR >= 1 && FOX_MINOR >= 7
+                    " sysdirs="
                     <<  reg.getSystemDirectories().text()
                     << " userdir=" << reg.getUserDirectory().text()
+#endif
                     << "...  read/appkey:! " << reg.getAppKey().text()
                     << " vendor:! " << reg.getVendorKey().text()
                     << ": " << strerror(errno));

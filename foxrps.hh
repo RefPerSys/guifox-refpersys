@@ -53,10 +53,9 @@
 #include <unistr.h>
 
 
-/// libjansson
-#include "jansson.h"
 /// fox-toolkit.org
 #include "fx.h"
+#include "fxver.h"
 
 extern "C" const char*fxrps_progname;
 extern "C" const char fxrps_shortgit_id[];
