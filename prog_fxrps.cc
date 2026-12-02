@@ -38,7 +38,7 @@ const char fxrps_opersys[] = FXRPS_OPERSYS;
 const char fxrps_timestamp[] = __DATE__ "@" __TIME__;
 
 extern "C" void fxrps_fatal_stop_at(const char*fil, int lin)
-  __attribute__((noreturn));
+__attribute__((noreturn));
 
 
 char fxrps_myhostname[80];
@@ -95,6 +95,7 @@ FXIMPLEMENT(FoxRpsWindow,FXMainWindow,FoxRpsWindowMap,
 
 FoxRpsWindow::~FoxRpsWindow()
 {
+  FXRPS_DEBUGOUT("destroying FoxRpsWindow@" << this);
   delete win_toplabel;
   win_toplabel=nullptr;
   delete win_firstsep;
@@ -206,19 +207,24 @@ main(int argc, char**argv)
   //printf("@@@@before FXRegistry  %s:%d\n", __FILE__, __LINE__);
   fflush(nullptr);
   FXRegistry& reg = app.reg();
-  if (reg.read()) {
-    FXRPS_DEBUGOUT("system directories:!" << reg.getSystemDirectories().text()
-                   << " user directory:!" << reg.getUserDirectory().text()
-                   << std::endl
-                   << "...  read/appkey:! " << reg.getAppKey().text()
-                   << " vendor:! " << reg.getVendorKey().text()
-                   << " registry size: " << reg.no());
-  } else {
-    FXRPS_WARNOUT("@@@failed to read registry sysdirs="
-                  <<  reg.getSystemDirectories().text()
-                  << " userdir=" << reg.getUserDirectory().text()
-                  << ": " << strerror(errno));
-  }
+  if (reg.read())
+    {
+      FXRPS_DEBUGOUT("system directories:!" << reg.getSystemDirectories().text()
+                     << " user directory:!" << reg.getUserDirectory().text()
+                     << std::endl
+                     << "...  read/appkey:! " << reg.getAppKey().text()
+                     << " vendor:! " << reg.getVendorKey().text()
+                     << " registry size: " << reg.no());
+    }
+  else
+    {
+      FXRPS_WARNOUT("@@@failed to read registry sysdirs="
+                    <<  reg.getSystemDirectories().text()
+                    << " userdir=" << reg.getUserDirectory().text()
+                    << "...  read/appkey:! " << reg.getAppKey().text()
+                    << " vendor:! " << reg.getVendorKey().text()
+                    << ": " << strerror(errno));
+    }
   int width=reg.readIntEntry("mainwin","width");
   FXRPS_DEBUGOUT("mainwin raw width=" << width);
   if (width<=minwidth)
@@ -230,7 +236,9 @@ main(int argc, char**argv)
   if (height<=minheight)
     height=minheight;
   app.create();
+  FXRPS_DEBUGOUT("app @" << (void*)&app);
   fxrps_first_window = new FoxRpsWindow(&app, width, height);
+  FXRPS_DEBUGOUT("mainwin fxrps_first_window=" << fxrps_first_window);
   fxrps_first_window->create();
   fxrps_first_window->layout();
   fxrps_first_window->show(PLACEMENT_SCREEN);

@@ -10,7 +10,7 @@ FXRPS_OPERSYS := $(shell /bin/uname -o | /bin/sed 1s/[^a-zA-Z0-9_]/_/g )
 CXXSOURCES= $(sort $(wildcard [a-z]*.cc))
 OBJECTS= $(patsubst %.cc, obj/%.o, $(CXXSOURCES))
 RM= /bin/rm -vf
-PACKAGES= fox17 jsoncpp
+PACKAGES= fox17
 FXRPS_GIT_ID:= $(shell ./do-generate-gitid.sh)
 FXRPS_SHORTGIT_ID:= $(shell ./do-generate-gitid.sh -s)
 OPTIMFLAGS= -O2
@@ -25,7 +25,7 @@ CXXFLAGS= $(OPTIMFLAGS) $(DEBUGFLAGS) \
 
 .PHONY: all clean indent
 
-all: foxrps
+all: foxrps | Makefile
 
 clean:
 	$(RM) $(wildcard obj/*.o) foxrps *~ *% *.orig
