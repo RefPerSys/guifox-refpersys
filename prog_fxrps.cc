@@ -1,6 +1,6 @@
 /****** file guifox-refpersys/prog_fxrps.cc ******
  * SPDX-License-Identifier: MIT
- * © Copyright 2023 - 2026 Basile Starynkevitch
+ * © Copyright (C) 2023 - 2026 Basile Starynkevitch
  ******/
 
 #include "foxrps.hh"
@@ -80,6 +80,7 @@ fxrps_show_help(void)
   printf("\t -ascii              # FOX toolkit registry in ASCII\n");
   printf("\t -maxcolors NBCOLORS # FOX toolkit number of colors\n");
 #warning fxrps_show_help incomplete
+  fflush (NULL);
 } // end fxrps_show_help
 
 // Message Map for the  class
@@ -123,6 +124,12 @@ FoxRpsWindow::create(void)
                  << ", w=" << win_menulabel->getWidth()
                  << ", h=" << win_menulabel->getHeight()
                  << ")");
+  FXRPS_DEBUGOUT("@@@win_menubar=" << win_menubar
+                 << " (x=" << win_menubar->getX()
+                 << ", y=" << win_menubar->getY()
+                 << ", w=" << win_menubar->getWidth()
+                 << ", h=" << win_menubar->getHeight()
+                 << ")");
   win_toplabel = new FXLabel(this, FXString(labuf));
   win_toplabel->create();
   win_firstsep = new FXHorizontalSeparator(this);
@@ -134,9 +141,9 @@ FoxRpsWindow::create(void)
   edit_menu = new FXMenuPane(win_menubar);
   auto edittitle = new FXMenuTitle(win_menubar, tr("Edit"),nullptr,edit_menu);
   //edittitle->show();
-  win_menubar->layout();
+  //win_menubar->layout();
   win_menubar->show();
-  win_vertframe.layout();
+  //win_vertframe.layout();
   win_vertframe.show();
   layout();
   FXRPS_DEBUGOUT("@@win_menulabel=" << win_menulabel
@@ -144,6 +151,18 @@ FoxRpsWindow::create(void)
                  << ", y=" << win_menulabel->getY()
                  << ", w=" << win_menulabel->getWidth()
                  << ", h=" << win_menulabel->getHeight()
+                 << ")");
+  FXRPS_DEBUGOUT("@@win_menubar=" << win_menubar
+                 << " (x=" << win_menubar->getX()
+                 << ", y=" << win_menubar->getY()
+                 << ", w=" << win_menubar->getWidth()
+                 << ", h=" << win_menubar->getHeight()
+                 << ")");
+  FXRPS_DEBUGOUT("@@app_menu=" << app_menu
+                 << " (x=" << app_menu->getX()
+                 << ", y=" << app_menu->getY()
+                 << ", w=" << app_menu->getWidth()
+                 << ", h=" << app_menu->getHeight()
                  << ")");
 #warning missing code in FoxRpsWindow::create
 } // end FoxRpsWindow::create
@@ -209,7 +228,7 @@ main(int argc, char**argv)
   FXRegistry& reg = app.reg();
   if (reg.read())
     {
-      FXRPS_DEBUGOUT("registery " 
+      FXRPS_DEBUGOUT("registery "
 #if FOX_MAJOR >= 1 && FOX_MINOR >= 7
                      "system directories:!" << reg.getSystemDirectories().text()
                      << std::endl
